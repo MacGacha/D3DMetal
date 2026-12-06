@@ -1,8 +1,8 @@
 {
   "formatVersion": 27,
   "source": {
-    "sha256": "a64950e8324cec32c9a442daa1fafd03823bd199fdd84fee5c73679b5fe86660",
-    "machUuid": "4418ec47c3f03285a05615d87d785ffe",
+    "sha256": "b16aab78127dcf6dbbaba4cfaf8120b96c90ee7b31a48be8599847932a4931e1",
+    "machUuid": "aff2a7fc08e734bca823641a9059224b",
     "cpuType": 16777223,
     "fileType": 6
   },
@@ -96,5 +96,5 @@
       "expectedHex": "594141474c4233534944456361721b"
     }
   ],
-  "patchedPayloadSha256": "a6261565f67b336b86d0a17812053b9afb5b749774bf50079ddfed066e6e74f1"
+  "patchedPayloadSha256": "af8c164552ad1c1259485c5f8925b8e713adbc23b33b46a6dc709f1ec6392fd6"
 }

@@ -13,7 +13,7 @@ const output = resolve(process.argv[3] ?? resolve(root, "d3dmetal-sidecar/layout
 
 const bytes = await readFile(input);
 const sha256 = createHash("sha256").update(bytes).digest("hex");
-if (sha256 !== "a64950e8324cec32c9a442daa1fafd03823bd199fdd84fee5c73679b5fe86660") {
+if (sha256 !== "b16aab78127dcf6dbbaba4cfaf8120b96c90ee7b31a48be8599847932a4931e1") {
   throw new Error(`unexpected beta3 D3DMetal SHA-256: ${sha256}`);
 }
 if (bytes.readUInt32LE(0) !== 0xfeedfacf || bytes.readUInt32LE(16) !== 33 || bytes.readUInt32LE(20) !== 4576) {
@@ -108,7 +108,7 @@ const layout = {
   formatVersion,
   source: {
     sha256,
-    machUuid: "4418ec47c3f03285a05615d87d785ffe",
+    machUuid: "aff2a7fc08e734bca823641a9059224b",
     cpuType: 16777223,
     fileType: 6,
   },

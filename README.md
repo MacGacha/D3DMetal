@@ -1,6 +1,6 @@
 # MacGacha D3DMetal sidecar
 
-Source for the native sidecar used with the D3DMetal framework from Apple's Game Porting Toolkit 4.0 beta 3. This repository contains no Apple framework or other Apple redistributable. Supply your own licensed copy of the exact beta 3 framework when preparing a runtime.
+Source for the native sidecar used with the D3DMetal framework from Apple's Game Porting Toolkit 4.0 beta 3. The source tree contains no Apple framework. The planned runtime release has two separate archives: an unchanged framework and an independently built patch bundle. MacGacha will verify both downloads and apply the patch locally after Apple license acceptance.
 
 The sidecar provides display routing, video-memory policy and FSR-to-MetalFX translation. `d3dmetal-sidecar/layout.json` pins the binary hook contract to the supported framework build; the patch script refuses unknown or partially patched binaries.
 
@@ -24,7 +24,7 @@ The patch script can write a patched binary to a separate path. Framework assemb
 
 The CI workflow builds an x86_64 sidecar, verifies its exports and signature, and uploads a short-lived archive. The release workflow takes a semantic version and creates a draft release with `D3DMetalSidecar-vX.Y.Z.tar.gz` and a portable SHA-256 file. The archive contains the sidecar, source-hash build manifest, notices and licenses. It does not contain an Apple framework or a complete MacGacha runtime component.
 
-The separate full-release workflow accepts a pinned GPTK 4.0 beta 3 runtime archive as input, replaces only its sidecar, re-signs the framework, refreshes its file hashes and creates a draft with the complete graphics component, Apple license, checksums and notices. The source repository itself contains no Apple framework. MacGacha must require acceptance of Apple's license before installing this component. The pinned source is a particular beta 3 binary build; another DMG bearing the same version may have a different binary identity.
+The former full-release workflow has been removed. It assembled a prepatched framework, which is not the intended distribution format. A future release workflow must keep the pristine framework and patch bundle as separate assets in one release. The pinned source is a particular beta 3 binary build; another DMG bearing the same version may have a different binary identity.
 
 ## Petit Planet secondary-display workaround
 

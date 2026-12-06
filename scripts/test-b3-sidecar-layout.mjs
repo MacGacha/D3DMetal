@@ -76,8 +76,8 @@ function assertRetainedRoutes(patched) {
 
 await test("format 27 has exactly four compact non-cache dispatch slots", () => {
   assert.equal(layout.formatVersion, 27);
-  assert.equal(layout.source.sha256, "a64950e8324cec32c9a442daa1fafd03823bd199fdd84fee5c73679b5fe86660");
-  assert.equal(layout.source.machUuid, "4418ec47c3f03285a05615d87d785ffe");
+  assert.equal(layout.source.sha256, "b16aab78127dcf6dbbaba4cfaf8120b96c90ee7b31a48be8599847932a4931e1");
+  assert.equal(layout.source.machUuid, "aff2a7fc08e734bca823641a9059224b");
   assert.equal(layout.constructorVerification.markerHex,
     Buffer.from("YAAGLB3SIDEcar\x1b", "ascii").toString("hex"));
   assert.equal(layout.dispatch.pointerSize, 8);

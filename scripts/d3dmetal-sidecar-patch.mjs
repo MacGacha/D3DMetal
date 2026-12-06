@@ -7,7 +7,7 @@ import { fileURLToPath } from "node:url";
 
 const layoutText = await readFile(new URL("../d3dmetal-sidecar/layout.json", import.meta.url), "utf8");
 const layoutSha256 = createHash("sha256").update(layoutText).digest("hex");
-const expectedLayoutSha256 = "b542c345cf436af67433116e793e94205fe03807050bb1ca5fad9a01a92dfa16";
+const expectedLayoutSha256 = "93bcc8f7cae5d569009a91924243cab7f2722b3426c358186af42ef95495abfd";
 if (layoutSha256 !== expectedLayoutSha256) {
   throw new Error(`layout corruption: expected SHA-256 ${expectedLayoutSha256}, got ${layoutSha256}`);
 }
