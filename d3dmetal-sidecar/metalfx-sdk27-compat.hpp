@@ -16,7 +16,7 @@
 @end
 
 @protocol MacGachaMetalFX27 <NSObject>
-@property (nonatomic) id<MTLTexture> distortionTexture;
+@property (nonatomic, retain) id<MTLTexture> distortionTexture;
 @property (nonatomic) NSUInteger distortionOffsetX;
 @property (nonatomic) NSUInteger distortionOffsetY;
 @property (nonatomic) NSUInteger distortionWidth;
