@@ -1,0 +1,64 @@
+name: Full D3DMetal draft release
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Semantic version without leading v
+        required: true
+        type: string
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: macos-26
+    timeout-minutes: 45
+    steps:
+      - name: Check out SHA-256 sources
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          git init --object-format=sha256 "$GITHUB_WORKSPACE"
+          gh auth setup-git
+          git remote add origin "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git"
+          git fetch --depth=1 origin refs/heads/main
+          git checkout --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+      - name: Fetch pinned runtime input and Apple license
+        run: |
+          set -euo pipefail
+          mkdir "$RUNNER_TEMP/source"
+          base='https://github.com/dbc-hbin/wine-yaagl-d3dmetal/releases/download/wine-11.20-gptk4.0b3-1'
+          curl --fail --location --retry 3 --output "$RUNNER_TEMP/source/runtime.tar.xz" \
+            "$base/wine-11.20-d3dmetal-gptk4.0b3-macos26.tar.xz"
+          curl --fail --location --retry 3 --output "$RUNNER_TEMP/source/License.rtf" "$base/License.rtf"
+      - name: Assemble and verify full graphics component
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          set -euo pipefail
+          python3 -m py_compile scripts/package-full-runtime.py
+          python3 scripts/package-full-runtime.py "$VERSION" \
+            "$RUNNER_TEMP/source/runtime.tar.xz" "$RUNNER_TEMP/source/License.rtf" \
+            "$RUNNER_TEMP/full-release"
+          cd "$RUNNER_TEMP/full-release"
+          shasum -a 256 -c SHA256SUMS
+          tar -tJf "D3DMetal-4.0b3-macgacha-$VERSION.tar.xz" | \
+            grep 'wine/lib/external/D3DMetal.framework/Versions/A/D3DMetal' >/dev/null
+      - name: Create immutable private draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ inputs.version }}
+        run: |
+          set -euo pipefail
+          tag="d3dmetal-v$VERSION"
+          [[ "$tag" =~ ^d3dmetal-v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          if gh release view "$tag" >/dev/null 2>&1; then
+            echo "release $tag already exists" >&2
+            exit 1
+          fi
+          cd "$RUNNER_TEMP/full-release"
+          gh release create "$tag" --draft --target "$GITHUB_SHA" \
+            --title "$tag" --notes 'Full D3DMetal 4.0 beta 3 graphics component. Apple license acceptance is required before installation.' \
+            "D3DMetal-4.0b3-macgacha-$VERSION.tar.xz" SHA256SUMS License.rtf \
+            README.md NOTICE.md COPYING.LIB LICENSE.MIT

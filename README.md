@@ -24,6 +24,8 @@ The patch script can write a patched binary to a separate path. Framework assemb
 
 The CI workflow builds an x86_64 sidecar, verifies its exports and signature, and uploads a short-lived archive. The release workflow takes a semantic version and creates a draft release with `D3DMetalSidecar-vX.Y.Z.tar.gz` and a portable SHA-256 file. The archive contains the sidecar, source-hash build manifest, notices and licenses. It does not contain an Apple framework or a complete MacGacha runtime component.
 
+The separate full-release workflow accepts a pinned GPTK 4.0 beta 3 runtime archive as input, replaces only its sidecar, re-signs the framework, refreshes its file hashes and creates a draft with the complete graphics component, Apple license, checksums and notices. The source repository itself contains no Apple framework. MacGacha must require acceptance of Apple's license before installing this component. The pinned source is a particular beta 3 binary build; another DMG bearing the same version may have a different binary identity.
+
 ## Petit Planet secondary-display workaround
 
 Set `MACGACHA_D3DMETAL_NATIVE_DISPLAY_ROUTING=1` in the game's process environment to forward `GetContainingOutput` and `SetFullscreenState` to the original D3DMetal implementation. Other sidecar hooks remain active. Without this variable, the existing display routing remains the default.
