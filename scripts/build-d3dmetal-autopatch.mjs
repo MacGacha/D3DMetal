@@ -169,7 +169,7 @@ async function build(options) {
     const swiftVersion = run("/usr/bin/xcrun", ["swiftc", "--version"], true);
     const helper = join(bundle, helperName);
     run("/usr/bin/xcrun", [
-      "swiftc", "-O", "-target", "arm64-apple-macos26.0",
+      "swiftc", "-O", "-target", "arm64-apple-macos15.4",
       resolve(root, "scripts/prepare-d3dmetal-runtime.swift"), recipeSource,
       "-o", helper,
     ]);
@@ -179,7 +179,7 @@ async function build(options) {
     const manifest = {
       schema: 2,
       gptkVersion: D3DMETAL_RELEASE.version,
-      target: "arm64-apple-macos26.0",
+      target: "arm64-apple-macos15.4",
       sources,
       compiler: { command: "/usr/bin/xcrun swiftc", version: swiftVersion },
       recipe: { schema: 2, sha256: sha256(Buffer.from(recipe)), generatedSourceSha256: await sha256File(recipeSource) },

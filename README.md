@@ -39,6 +39,8 @@ node scripts/verify-split-runtime.mjs /path/to/release-directory
 
 The package script checks the exact source runtime, framework, graphics modules and Apple license hashes. Upload the five files from the release directory to one draft release, then run the `Verify split D3DMetal release` workflow before publication. The source tree and CI do not fetch an Apple DMG. MacGacha requires Apple license acceptance before downloading and applies the patch locally after verifying both archive hashes and the pinned helper. The pinned source is a particular beta 3 binary build; another DMG bearing the same version may have a different binary identity.
 
+The v0.1.1 patch helper targets macOS 15.4 and later, matching MacGacha's legacy download. The v0.1.0 patch helper targets macOS 26 and later; use v0.1.1 for the full supported range. The pristine base archive is byte-for-byte identical in both releases.
+
 ## Petit Planet secondary-display workaround
 
 Set `MACGACHA_D3DMETAL_NATIVE_DISPLAY_ROUTING=1` in the game's process environment to forward `GetContainingOutput` and `SetFullscreenState` to the original D3DMetal implementation. Other sidecar hooks remain active. Without this variable, the existing display routing remains the default.

@@ -7,7 +7,7 @@ import { tmpdir } from "node:os";
 import { D3DMETAL_RUNTIME_HASHES, D3DMETAL_FRAMEWORK_RESOURCE_HASHES,
   D3DMETAL_STOCK_MODULE_HASHES, D3DMETAL_RELEASE } from "./d3dmetal-runtime-spec.mjs";
 
-const trustedHelper = "84d18fa5ecb2e4e4c03b488ad9040003770fa099535e1535a1c87251dc94854d";
+const trustedHelper = "efe97f47e0fa110d27402a5d064beed024df872979fc2ddcce4a4237e91477e9";
 const baseName = "D3DMetal-4.0b3-pristine.tar.xz";
 const patchName = "D3DMetal-4.0b3-local-patch.tar.gz";
 
@@ -48,6 +48,9 @@ async function main() {
     await expectHash(join(wine, "share/macgacha-gptk/License.rtf"), D3DMETAL_RELEASE.license.sha256);
     await expectHash(join(wine, "share/macgacha-gptk/Acknowledgements.rtf"), D3DMETAL_RELEASE.acknowledgements.sha256);
     await expectHash(join(temp, "prepare-d3dmetal-runtime"), trustedHelper);
+    const buildVersion = run("/usr/bin/otool", ["-l", join(temp, "prepare-d3dmetal-runtime")]);
+    const minimum = /cmd LC_BUILD_VERSION[\s\S]*?minos ([0-9.]+)/.exec(buildVersion)?.[1];
+    if (!minimum || Number(minimum) > 15.4) throw new Error(`patch helper requires macOS ${minimum ?? "unknown"}`);
     run("/usr/bin/codesign", ["--verify", "--deep", "--strict", framework]);
     run(join(temp, "prepare-d3dmetal-runtime"), ["--output", join(temp, "prepared"), "--framework", framework,
       "--license", join(wine, "share/macgacha-gptk/License.rtf"),
