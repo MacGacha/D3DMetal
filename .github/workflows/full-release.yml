@@ -58,7 +58,7 @@ jobs:
             exit 1
           fi
           cd "$RUNNER_TEMP/full-release"
-          gh release create "$tag" --draft --target "$GITHUB_SHA" \
+          gh release create "$tag" --repo "$GITHUB_REPOSITORY" --draft --target "$GITHUB_SHA" \
             --title "$tag" --notes 'Full D3DMetal 4.0 beta 3 graphics component. Apple license acceptance is required before installation.' \
             "D3DMetal-4.0b3-macgacha-$VERSION.tar.xz" SHA256SUMS License.rtf \
             README.md NOTICE.md COPYING.LIB LICENSE.MIT
