@@ -1,0 +1,31 @@
+# MacGacha D3DMetal sidecar
+
+Source for the native sidecar used with the D3DMetal framework from Apple's Game Porting Toolkit 4.0 beta 3. This repository contains no Apple framework or other Apple redistributable. Supply your own licensed copy of the exact beta 3 framework when preparing a runtime.
+
+The sidecar provides display routing, video-memory policy and FSR-to-MetalFX translation. `d3dmetal-sidecar/layout.json` pins the binary hook contract to the supported framework build; the patch script refuses unknown or partially patched binaries.
+
+## Build
+
+On macOS with Xcode Command Line Tools and Node.js:
+
+```sh
+node scripts/build-d3dmetal-sidecar.mjs build/sidecar
+```
+
+The output is `build/sidecar/libD3DMetalSidecar.dylib` with a source-hash manifest. To inspect a locally supplied framework binary:
+
+```sh
+node scripts/d3dmetal-sidecar-patch.mjs inspect /path/to/D3DMetal.framework/Versions/A/D3DMetal
+```
+
+The patch script can write a patched binary to a separate path. Framework assembly and signing must use the supplied framework's complete resource tree and the built sidecar; do not replace a system or installed runtime in place.
+
+## Petit Planet secondary-display workaround
+
+Set `MACGACHA_D3DMETAL_NATIVE_DISPLAY_ROUTING=1` in the game's process environment to forward `GetContainingOutput` and `SetFullscreenState` to the original D3DMetal implementation. Other sidecar hooks remain active. Without this variable, the existing display routing remains the default.
+
+On Petit Planet Global 1.0.0, the workaround reached the login screen on a built-in secondary display with Retina both on and off. The conditional version was confirmed with Retina off using a locally built framework; the game process loaded that framework and sidecar. Gameplay after login and effects on other games have not been verified.
+
+## License
+
+The sidecar source follows Wine's LGPL-2.1-or-later license in `COPYING.LIB`. The bundled AMD FidelityFX interface headers retain their MIT notices; see `LICENSE.MIT` and the headers. Apple's D3DMetal framework is not part of this repository. Source provenance is recorded in `NOTICE.md`.
