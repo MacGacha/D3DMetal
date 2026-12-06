@@ -24,7 +24,7 @@ The patch script can write a patched binary to a separate path. Framework assemb
 
 Set `MACGACHA_D3DMETAL_NATIVE_DISPLAY_ROUTING=1` in the game's process environment to forward `GetContainingOutput` and `SetFullscreenState` to the original D3DMetal implementation. Other sidecar hooks remain active. Without this variable, the existing display routing remains the default.
 
-On Petit Planet Global 1.0.0, the workaround reached the login screen on a built-in secondary display with Retina both on and off. The conditional version was confirmed with Retina off using a locally built framework; the game process loaded that framework and sidecar. Gameplay after login and effects on other games have not been verified.
+On Petit Planet Global 1.0.0, the workaround reached the login screen on a built-in secondary display with Retina both on and off. An equivalent conditional switch was confirmed with Retina off using a locally built framework; the game process loaded that framework and sidecar. The variable was renamed to the `MACGACHA_` name above after that live test, and the renamed source builds successfully. Gameplay after login and effects on other games have not been verified.
 
 ## License
 
