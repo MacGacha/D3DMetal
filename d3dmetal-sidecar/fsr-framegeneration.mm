@@ -7,6 +7,7 @@
 #import <Foundation/Foundation.h>
 #import <Metal/Metal.h>
 #import <MetalFX/MetalFX.h>
+#import "metalfx-sdk27-compat.hpp"
 #import <objc/message.h>
 
 #include <array>
@@ -255,7 +256,7 @@ public:
             effect_.depthTexture = nil;
             effect_.motionTexture = nil;
             effect_.uiTexture = nil;
-            if (@available(macOS 27.0, *)) effect_.distortionTexture = nil;
+            if (@available(macOS 27.0, *)) MACGACHA_METALFX27(effect_).distortionTexture = nil;
             effect_.outputTexture = nil;
             effect_.fence = nil;
         } @catch (id) {
@@ -1328,12 +1329,12 @@ bool PreparedFrame::encode(
                 effect.uiTextureComposited = bool(ui);
                 effect.outputTexture = (id<MTLTexture>)output.get();
                 if (@available(macOS 27.0, *)) {
-                    effect.distortionTexture = (id<MTLTexture>)distortionView.get();
+                    MACGACHA_METALFX27(effect).distortionTexture = (id<MTLTexture>)distortionView.get();
                     if (distortionView) {
-                        effect.distortionOffsetX = 0;
-                        effect.distortionOffsetY = 0;
-                        effect.distortionWidth = d.distortion_width;
-                        effect.distortionHeight = d.distortion_height;
+                        MACGACHA_METALFX27(effect).distortionOffsetX = 0;
+                        MACGACHA_METALFX27(effect).distortionOffsetY = 0;
+                        MACGACHA_METALFX27(effect).distortionWidth = d.distortion_width;
+                        MACGACHA_METALFX27(effect).distortionHeight = d.distortion_height;
                     }
                 }
                 effect.fence = (id<MTLFence>)fence;
@@ -1352,14 +1353,14 @@ bool PreparedFrame::encode(
                 if (@available(macOS 27.0, *)) {
                     // All interpolator inputs are normalized to the origin-zero
                     // generation-rectangle domain before MetalFX consumes them.
-                    effect.contentWidth = configuration.outputWidth;
-                    effect.contentHeight = configuration.outputHeight;
-                    effect.depthContentOffsetX = 0;
-                    effect.depthContentOffsetY = 0;
-                    effect.motionContentOffsetX = 0;
-                    effect.motionContentOffsetY = 0;
-                    effect.outputOffsetX = 0;
-                    effect.outputOffsetY = 0;
+                    MACGACHA_METALFX27(effect).contentWidth = configuration.outputWidth;
+                    MACGACHA_METALFX27(effect).contentHeight = configuration.outputHeight;
+                    MACGACHA_METALFX27(effect).depthContentOffsetX = 0;
+                    MACGACHA_METALFX27(effect).depthContentOffsetY = 0;
+                    MACGACHA_METALFX27(effect).motionContentOffsetX = 0;
+                    MACGACHA_METALFX27(effect).motionContentOffsetY = 0;
+                    MACGACHA_METALFX27(effect).outputOffsetX = 0;
+                    MACGACHA_METALFX27(effect).outputOffsetY = 0;
                 }
                 CameraPlanes planes{};
                 if (!normalizeCameraPlanes(p, state.creation.flags, planes)) {
@@ -1404,8 +1405,8 @@ bool PreparedFrame::encode(
                         projection.columns[3] = {0, 0, b, 0};
                         if (p.projection_matrix_present)
                             std::memcpy(&projection, p.view_to_clip, sizeof(projection));
-                        effect.worldToViewMatrix = view;
-                        effect.viewToClipMatrix = projection;
+                        MACGACHA_METALFX27(effect).worldToViewMatrix = view;
+                        MACGACHA_METALFX27(effect).viewToClipMatrix = projection;
                     }
                 }
 

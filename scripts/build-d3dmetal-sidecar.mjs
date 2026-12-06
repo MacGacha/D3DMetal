@@ -16,6 +16,7 @@ const outputDirectory = resolve(output);
 const sourceDirectory = resolve(root, "d3dmetal-sidecar");
 const sourcePaths = [
   "d3dmetal-sidecar/metalfx-contract.hpp",
+  "d3dmetal-sidecar/metalfx-sdk27-compat.hpp",
   "d3dmetal-sidecar/metalfx-backend.hpp", "d3dmetal-sidecar/metalfx-backend.mm",
   "d3dmetal-sidecar/d3dmetal-transport.hpp", "d3dmetal-sidecar/d3dmetal-transport.mm",
   "d3dmetal-sidecar/ngx-hooks.hpp", "d3dmetal-sidecar/ngx-hooks.mm",

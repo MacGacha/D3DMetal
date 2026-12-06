@@ -4,6 +4,7 @@
 #import <Foundation/Foundation.h>
 #import <Metal/Metal.h>
 #import <MetalFX/MetalFX.h>
+#import "metalfx-sdk27-compat.hpp"
 
 #include <algorithm>
 #include <array>
@@ -1271,7 +1272,7 @@ std::shared_ptr<ScalerGeneration> ensureScaler(Feature::Impl& feature,
         generation->outputUsage = [scaler outputTextureUsage];
         if (reactive || operations.combineCompositionMask) {
             if (@available(macOS 27.0, *))
-                generation->reactiveUsage = [scaler reactiveMaskTextureUsage];
+                generation->reactiveUsage = [MACGACHA_METALFX27(scaler) reactiveMaskTextureUsage];
         }
 
         feature.generations[feature.nextGenerationSlot] = generation;
@@ -2044,20 +2045,20 @@ void configureScalerForFrame(Feature::Impl& feature, ScalerGeneration& generatio
     [scaler setInputContentWidth:frame.frame.inputContent.width];
     [scaler setInputContentHeight:frame.frame.inputContent.height];
     if (@available(macOS 27.0, *)) {
-        [scaler setColorContentOffsetX:lease.linearColor || lease.stagedColor
+        [MACGACHA_METALFX27(scaler) setColorContentOffsetX:lease.linearColor || lease.stagedColor
                                         ? 0 : frame.frame.colorRect.x];
-        [scaler setColorContentOffsetY:lease.linearColor || lease.stagedColor
+        [MACGACHA_METALFX27(scaler) setColorContentOffsetY:lease.linearColor || lease.stagedColor
                                         ? 0 : frame.frame.colorRect.y];
-        [scaler setDepthContentOffsetX:lease.stagedDepth ? 0 : frame.frame.depthRect.x];
-        [scaler setDepthContentOffsetY:lease.stagedDepth ? 0 : frame.frame.depthRect.y];
-        [scaler setMotionContentOffsetX:lease.stagedMotion ? 0 : frame.scalerMotionRect.x];
-        [scaler setMotionContentOffsetY:lease.stagedMotion ? 0 : frame.scalerMotionRect.y];
-        [scaler setReactiveMaskContentOffsetX:lease.combinedMask || lease.stagedReactive
+        [MACGACHA_METALFX27(scaler) setDepthContentOffsetX:lease.stagedDepth ? 0 : frame.frame.depthRect.x];
+        [MACGACHA_METALFX27(scaler) setDepthContentOffsetY:lease.stagedDepth ? 0 : frame.frame.depthRect.y];
+        [MACGACHA_METALFX27(scaler) setMotionContentOffsetX:lease.stagedMotion ? 0 : frame.scalerMotionRect.x];
+        [MACGACHA_METALFX27(scaler) setMotionContentOffsetY:lease.stagedMotion ? 0 : frame.scalerMotionRect.y];
+        [MACGACHA_METALFX27(scaler) setReactiveMaskContentOffsetX:lease.combinedMask || lease.stagedReactive
                                              ? 0 : frame.frame.reactiveRect.x];
-        [scaler setReactiveMaskContentOffsetY:lease.combinedMask || lease.stagedReactive
+        [MACGACHA_METALFX27(scaler) setReactiveMaskContentOffsetY:lease.combinedMask || lease.stagedReactive
                                              ? 0 : frame.frame.reactiveRect.y];
-        [scaler setOutputOffsetX:0];
-        [scaler setOutputOffsetY:0];
+        [MACGACHA_METALFX27(scaler) setOutputOffsetX:0];
+        [MACGACHA_METALFX27(scaler) setOutputOffsetY:0];
     }
     [scaler setPreExposure:frame.frame.preExposure];
     [scaler setJitterOffsetX:frame.frame.jitterOffsetX];
