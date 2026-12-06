@@ -24,7 +24,20 @@ The patch script can write a patched binary to a separate path. Framework assemb
 
 The CI workflow builds an x86_64 sidecar, verifies its exports and signature, and uploads a short-lived archive. The release workflow takes a semantic version and creates a draft release with `D3DMetalSidecar-vX.Y.Z.tar.gz` and a portable SHA-256 file. The archive contains the sidecar, source-hash build manifest, notices and licenses. It does not contain an Apple framework or a complete MacGacha runtime component.
 
-The former full-release workflow has been removed. It assembled a prepatched framework, which is not the intended distribution format. A future release workflow must keep the pristine framework and patch bundle as separate assets in one release. The pinned source is a particular beta 3 binary build; another DMG bearing the same version may have a different binary identity.
+The split release has two runtime archives in one release: `D3DMetal-4.0b3-pristine.tar.xz` with the unchanged Apple framework and required graphics files, and `D3DMetal-4.0b3-local-patch.tar.gz` with the sidecar and a pinned local patch helper. `License.rtf`, `Acknowledgements.rtf` and `SHA256SUMS` are separate reference/checksum assets. The framework archive contains the same license documents. No release archive contains a prepatched Apple framework.
+
+Prepare both archives from the pinned source runtime and a locally supplied pristine GPTK 4.0 beta 3 framework:
+
+```sh
+node scripts/build-d3dmetal-autopatch.mjs /path/to/patch-bundle \
+  --framework /path/to/D3DMetal.framework --accept-apple-license
+node scripts/package-split-runtime.mjs /path/to/source-runtime.tar.xz \
+  /path/to/D3DMetal.framework /path/to/License.rtf /path/to/Acknowledgements.rtf \
+  /path/to/patch-bundle.tar.gz /path/to/release-directory
+node scripts/verify-split-runtime.mjs /path/to/release-directory
+```
+
+The package script checks the exact source runtime, framework, graphics modules and Apple license hashes. Upload the five files from the release directory to one draft release, then run the `Verify split D3DMetal release` workflow before publication. The source tree and CI do not fetch an Apple DMG. MacGacha requires Apple license acceptance before downloading and applies the patch locally after verifying both archive hashes and the pinned helper. The pinned source is a particular beta 3 binary build; another DMG bearing the same version may have a different binary identity.
 
 ## Petit Planet secondary-display workaround
 
