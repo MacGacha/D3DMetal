@@ -20,6 +20,10 @@ node scripts/d3dmetal-sidecar-patch.mjs inspect /path/to/D3DMetal.framework/Vers
 
 The patch script can write a patched binary to a separate path. Framework assembly and signing must use the supplied framework's complete resource tree and the built sidecar; do not replace a system or installed runtime in place.
 
+## CI artifacts
+
+The CI workflow builds an x86_64 sidecar, verifies its exports and signature, and uploads a short-lived archive. The release workflow takes a semantic version and creates a draft release with `D3DMetalSidecar-vX.Y.Z.tar.gz` and a portable SHA-256 file. The archive contains the sidecar, source-hash build manifest, notices and licenses. It does not contain an Apple framework or a complete MacGacha runtime component.
+
 ## Petit Planet secondary-display workaround
 
 Set `MACGACHA_D3DMETAL_NATIVE_DISPLAY_ROUTING=1` in the game's process environment to forward `GetContainingOutput` and `SetFullscreenState` to the original D3DMetal implementation. Other sidecar hooks remain active. Without this variable, the existing display routing remains the default.
