@@ -6,9 +6,11 @@ import { basename, dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { D3DMETAL_RELEASE, D3DMETAL_RUNTIME_HASHES, D3DMETAL_FRAMEWORK_RESOURCE_HASHES,
   D3DMETAL_STOCK_MODULE_HASHES } from "./d3dmetal-runtime-spec.mjs";
+import { rewriteWineWrapper } from "./rewrite-wine-wrapper.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const sourceHash = "a1a6f1dab9bb373091f4b7756505b706e29c9c72e805c011d8107192574920aa";
+const patchHash = "5e3da115229e4e13bd4b2d7d3b01f7ddb62760e6154ada8735b1e2dd12779cd4";
 const baseName = "D3DMetal-4.0b3-pristine.tar.xz";
 const patchName = "D3DMetal-4.0b3-local-patch.tar.gz";
 
@@ -38,6 +40,7 @@ async function main() {
   for (const path of [source, framework, license, acknowledgements, patch]) await lstat(path);
   await absent(output);
   await expectHash(source, sourceHash);
+  await expectHash(patch, patchHash);
   await expectHash(join(framework, "Versions/A/D3DMetal"), D3DMETAL_RUNTIME_HASHES.pristineD3DMetal);
   for (const [name, expected] of Object.entries(D3DMETAL_FRAMEWORK_RESOURCE_HASHES)) {
     await expectHash(join(framework, "Versions/A/Resources", name), expected);
@@ -52,13 +55,19 @@ async function main() {
     for (const [name, expected] of Object.entries(D3DMETAL_STOCK_MODULE_HASHES)) {
       await expectHash(join(wine, name), expected);
     }
-    // The source's modified framework and its stale hash manifests never enter
-    // the base archive. All remaining Wine graphics files retain source bytes.
+    // The source's modified framework and stale hash manifests never enter the
+    // base archive. Keep the Wine loader policy under MacGacha-owned names.
     await rm(join(wine, "lib/external/D3DMetal.framework"), { recursive: true });
     for (const name of ["yaagl-d3dmetal-runtime.json", "yaagl-wine-runtime-files.json",
-      "yaagl-wine-p3-runtime.txt", "yaagl-wine-source-build.json", "yaagl-wine-p3-provenance.json"]) {
+      "yaagl-wine-p3-runtime.txt", "yaagl-wine-source-build.json", "yaagl-wine-p3-provenance.json",
+      "zzz-frame-probe-stage.json"]) {
       await rm(join(wine, name), { force: true });
     }
+    const wrapper = join(wine, "bin/wine");
+    await writeFile(wrapper, rewriteWineWrapper(await readFile(wrapper, "utf8")));
+    await absent(join(wine, "macgacha-d3dmetal-runtime.json"));
+    await absent(join(wine, "share/macgacha"));
+    await rename(join(wine, "share/yaagl"), join(wine, "share/macgacha"));
     run("/usr/bin/ditto", [framework, join(wine, "lib/external/D3DMetal.framework")]);
     await expectHash(join(wine, "lib/external/D3DMetal.framework/Versions/A/D3DMetal"), D3DMETAL_RUNTIME_HASHES.pristineD3DMetal);
     run("/usr/bin/codesign", ["--verify", "--deep", "--strict", join(wine, "lib/external/D3DMetal.framework")]);

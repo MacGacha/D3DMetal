@@ -25,6 +25,7 @@ jobs:
         run: |
           set -euo pipefail
           for script in scripts/*.mjs; do node --check "$script"; done
+          node --test scripts/test-rewrite-wine-wrapper.mjs
           bash scripts/package-sidecar-release.sh v0.1.0 "$RUNNER_TEMP/sidecar-release"
           cd "$RUNNER_TEMP/sidecar-release"
           shasum -a 256 -c SHA256SUMS

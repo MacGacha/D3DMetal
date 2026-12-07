@@ -41,6 +41,8 @@ The package script checks the exact source runtime, framework, graphics modules 
 
 The v0.1.1 patch helper targets macOS 15.4 and later, matching MacGacha's legacy download. The v0.1.0 patch helper targets macOS 26 and later; use v0.1.1 for the full supported range. The pristine base archive is byte-for-byte identical in both releases.
 
+In v0.1.2, the patch archive and helper are unchanged. The base archive rewrites the Wine wrapper to look for `macgacha-d3dmetal-runtime.json` and use `MACGACHA_*` environment names, and moves the bundled Steam files to `share/macgacha/steam`. MacGacha must create the marker only after successfully applying the local patch. Its presence enables the wrapper's bundled library and GStreamer paths as well as the FSR settings. The v0.1.1 base archive omitted the marker while its wrapper still required the former name, so games using that archive could fail to load Wine's bundled libraries.
+
 ## Petit Planet secondary-display workaround
 
 Set `MACGACHA_D3DMETAL_NATIVE_DISPLAY_ROUTING=1` in the game's process environment to forward `GetContainingOutput` and `SetFullscreenState` to the original D3DMetal implementation. Other sidecar hooks remain active. Without this variable, the existing display routing remains the default.
