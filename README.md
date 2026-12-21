@@ -4,6 +4,8 @@ Source for the native sidecar used with the D3DMetal framework from Apple's Game
 
 The sidecar provides display routing, video-memory policy and FSR-to-MetalFX translation. `d3dmetal-sidecar/layout.json` pins the binary hook contract to the supported framework build; the patch script refuses unknown or partially patched binaries.
 
+The FSR translation reads private framework structures, so it checks the framework UUID before use. The hook contract and the FSR check both take that UUID from `layout.json`. Releases v0.1.0 through v0.1.2 kept a separate, older UUID in the FSR check. FSR upscaling and frame generation stayed off there, and the log showed `image-contract: unsupported-architecture-or-uuid`.
+
 ## Build
 
 On macOS with Xcode Command Line Tools and Node.js:
