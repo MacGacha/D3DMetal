@@ -7,8 +7,8 @@ import { tmpdir } from "node:os";
 import { D3DMETAL_RUNTIME_HASHES, D3DMETAL_FRAMEWORK_RESOURCE_HASHES,
   D3DMETAL_STOCK_MODULE_HASHES, D3DMETAL_RELEASE } from "./d3dmetal-runtime-spec.mjs";
 
-const trustedHelper = "efe97f47e0fa110d27402a5d064beed024df872979fc2ddcce4a4237e91477e9";
-const trustedPatch = "5e3da115229e4e13bd4b2d7d3b01f7ddb62760e6154ada8735b1e2dd12779cd4";
+const trustedHelper = "db53a797ab171948a226c11037a1195695bd9301c7ebdfaba6ecb93e78733be2";
+const trustedPatch = "c0b9dfed0d533f8b8be88030e8b9a5625dafbc9e58ecf773eed07142e10c5c76";
 const baseName = "D3DMetal-4.0b3-pristine.tar.xz";
 const patchName = "D3DMetal-4.0b3-local-patch.tar.gz";
 

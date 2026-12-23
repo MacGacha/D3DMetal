@@ -10,7 +10,7 @@ import { rewriteWineWrapper } from "./rewrite-wine-wrapper.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const sourceHash = "a1a6f1dab9bb373091f4b7756505b706e29c9c72e805c011d8107192574920aa";
-const patchHash = "5e3da115229e4e13bd4b2d7d3b01f7ddb62760e6154ada8735b1e2dd12779cd4";
+const patchHash = "c0b9dfed0d533f8b8be88030e8b9a5625dafbc9e58ecf773eed07142e10c5c76";
 const baseName = "D3DMetal-4.0b3-pristine.tar.xz";
 const patchName = "D3DMetal-4.0b3-local-patch.tar.gz";
 

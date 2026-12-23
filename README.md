@@ -4,6 +4,8 @@ Source for the native sidecar used with the D3DMetal framework from Apple's Game
 
 The sidecar provides display routing, video-memory policy and FSR-to-MetalFX translation. `d3dmetal-sidecar/layout.json` pins the binary hook contract to the supported framework build; the patch script refuses unknown or partially patched binaries.
 
+The FSR translation reads private framework structures, so it checks the framework UUID before use. The hook contract and the FSR check both take that UUID from `layout.json`. Releases v0.1.0 through v0.1.2 kept a separate, older UUID in the FSR check. FSR upscaling and frame generation stayed off there, and the log showed `image-contract: unsupported-architecture-or-uuid`.
+
 ## Build
 
 On macOS with Xcode Command Line Tools and Node.js:
@@ -42,6 +44,8 @@ The package script checks the exact source runtime, framework, graphics modules 
 The v0.1.1 patch helper targets macOS 15.4 and later, matching MacGacha's legacy download. The v0.1.0 patch helper targets macOS 26 and later; use v0.1.1 for the full supported range. The pristine base archive is byte-for-byte identical in both releases.
 
 In v0.1.2, the patch archive and helper are unchanged. The base archive rewrites the Wine wrapper to look for `macgacha-d3dmetal-runtime.json` and use `MACGACHA_*` environment names, and moves the bundled Steam files to `share/macgacha/steam`. MacGacha must create the marker only after successfully applying the local patch. Its presence enables the wrapper's bundled library and GStreamer paths as well as the FSR settings. The v0.1.1 base archive omitted the marker while its wrapper still required the former name, so games using that archive could fail to load Wine's bundled libraries.
+
+In v0.1.3, the base archive is byte-for-byte identical to v0.1.2. The patch archive carries the corrected FSR check and a rebuilt helper, so `package-split-runtime.mjs` and `verify-split-runtime.mjs` pin their new hashes.
 
 ## Petit Planet secondary-display workaround
 

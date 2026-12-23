@@ -2,6 +2,7 @@
 #include "../include/yaagl_d3dmetal_native.hpp"
 #import "metalfx-backend.hpp"
 #import "fsr-framegeneration.hpp"
+#include "layout.hpp"
 
 #import <Foundation/Foundation.h>
 #import <Metal/Metal.h>
@@ -454,7 +455,7 @@ bool initialize(const void* d3dmetalImageBase) noexcept {
     if (!image) return false;
     try {
         native::D3DMetalApi api;
-        if (!api.load(reinterpret_cast<const mach_header_64*>(image))) return false;
+        if (!api.load(reinterpret_cast<const mach_header_64*>(image), layout::kUuid)) return false;
         gRuntime.image = image;
         gRuntime.api = api;
         gRuntime.ready = true;

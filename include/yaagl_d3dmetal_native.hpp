@@ -96,16 +96,14 @@ struct D3DMetalApi {
     const void* mplType = nullptr;
     void* const* gfxTosIUnknown = nullptr;
 
-    bool load(const mach_header_64* image) {
-        // Pristine GPTK4 beta3. The patcher preserves LC_UUID and LC_SYMTAB.
-        constexpr std::uint8_t expectedUuid[16] = {
-            0x44,0x18,0xec,0x47,0xc3,0xf0,0x32,0x85,
-            0xa0,0x56,0x15,0xd8,0x7d,0x78,0x5f,0xfe};
+    // The caller passes the UUID pinned in layout.json, so this check and the
+    // hook check always accept the same framework build.
+    bool load(const mach_header_64* image, const std::uint8_t (&expectedUuid)[16]) {
         *this = {};
         const macho::Symbols symbols(image);
         if (!symbols.valid() || image->cputype != CPU_TYPE_X86_64 ||
             std::memcmp(symbols.uuid().data(), expectedUuid, 16)) {
-            std::fprintf(stderr, "[yaagl-native] image-contract: %s\n",
+            std::fprintf(stderr, "[macgacha-d3dmetal] image-contract: %s\n",
                 symbols.valid() ? "unsupported-architecture-or-uuid" : symbols.error());
             return false;
         }
@@ -115,7 +113,7 @@ struct D3DMetalApi {
             void* value = symbols.find(name, code, &error);
             if (!value) {
                 complete = false;
-                std::fprintf(stderr, "[yaagl-native] symbol=%s reason=%s\n", name, error);
+                std::fprintf(stderr, "[macgacha-d3dmetal] symbol=%s reason=%s\n", name, error);
             }
             // GUID/RTTI definitions may be weak-coalesced by dyld. Native NGX
             // loads these through bound GOT entries, so prefer the loader's
@@ -158,7 +156,7 @@ struct D3DMetalApi {
         dynamicCast = reinterpret_cast<DynamicCast>(dlsym(RTLD_DEFAULT, "__dynamic_cast"));
         if (!dynamicCast) {
             complete = false;
-            std::fprintf(stderr, "[yaagl-native] symbol=__dynamic_cast reason=unavailable\n");
+            std::fprintf(stderr, "[macgacha-d3dmetal] symbol=__dynamic_cast reason=unavailable\n");
         }
         if (!complete) *this = {};
         return complete;
