@@ -6,7 +6,7 @@ import { basename, dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { D3DMETAL_RELEASE, D3DMETAL_RUNTIME_HASHES, D3DMETAL_FRAMEWORK_RESOURCE_HASHES,
   D3DMETAL_STOCK_MODULE_HASHES } from "./d3dmetal-runtime-spec.mjs";
-import { rewriteWineWrapper } from "./rewrite-wine-wrapper.mjs";
+import { LAUNCH_OPTIONS_FILE, launchOptionsManifest, rewriteWineWrapper } from "./rewrite-wine-wrapper.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const sourceHash = "a1a6f1dab9bb373091f4b7756505b706e29c9c72e805c011d8107192574920aa";
@@ -68,6 +68,7 @@ async function main() {
     await absent(join(wine, "macgacha-d3dmetal-runtime.json"));
     await absent(join(wine, "share/macgacha"));
     await rename(join(wine, "share/yaagl"), join(wine, "share/macgacha"));
+    await writeFile(join(wine, LAUNCH_OPTIONS_FILE), launchOptionsManifest(), { flag: "wx" });
     run("/usr/bin/ditto", [framework, join(wine, "lib/external/D3DMetal.framework")]);
     await expectHash(join(wine, "lib/external/D3DMetal.framework/Versions/A/D3DMetal"), D3DMETAL_RUNTIME_HASHES.pristineD3DMetal);
     run("/usr/bin/codesign", ["--verify", "--deep", "--strict", join(wine, "lib/external/D3DMetal.framework")]);

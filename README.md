@@ -47,6 +47,8 @@ In v0.1.2, the patch archive and helper are unchanged. The base archive rewrites
 
 In v0.1.3, the base archive is byte-for-byte identical to v0.1.2. The patch archive carries the corrected FSR check and a rebuilt helper, so `package-split-runtime.mjs` and `verify-split-runtime.mjs` pin their new hashes.
 
+The next release keeps `D3DM_MTL4`, `D3DM_ENABLE_METALFX`, `D3DM_SUPPORT_DXR` and `WINEMSYNC` when the launcher has already set them. Earlier base archives always set all four to `1`, which stays the default. `share/macgacha/launch-options.json` in the base archive lists the variables, so MacGacha offers a choice only where it has an effect. FSR upscaling and frame generation need Metal 4, so `D3DM_MTL4=0` is for tests without FSR.
+
 ## Petit Planet secondary-display workaround
 
 Set `MACGACHA_D3DMETAL_NATIVE_DISPLAY_ROUTING=1` in the game's process environment to forward `GetContainingOutput` and `SetFullscreenState` to the original D3DMetal implementation. Other sidecar hooks remain active. Without this variable, the existing display routing remains the default.
