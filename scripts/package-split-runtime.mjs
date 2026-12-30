@@ -6,10 +6,13 @@ import { basename, dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { D3DMETAL_RELEASE, D3DMETAL_RUNTIME_HASHES, D3DMETAL_FRAMEWORK_RESOURCE_HASHES,
   D3DMETAL_STOCK_MODULE_HASHES } from "./d3dmetal-runtime-spec.mjs";
-import { LAUNCH_OPTIONS_FILE, launchOptionsManifest, rewriteWineWrapper } from "./rewrite-wine-wrapper.mjs";
+import { LAUNCH_OPTIONS_FILE, launchOptionsManifest, rewriteWineWrapper, updateWineWrapper } from "./rewrite-wine-wrapper.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const sourceHash = "a1a6f1dab9bb373091f4b7756505b706e29c9c72e805c011d8107192574920aa";
+// The published 0.1.2 and 0.1.3 base archives are identical and already
+// contain MacGacha's wrapper and directory names. No other source is trusted.
+const pristineBaseHash = "792d8d7948b9b9e4fad3c19893d181f42f646a2cc380d95f9a90572d2ef3d0ee";
 const patchHash = "c0b9dfed0d533f8b8be88030e8b9a5625dafbc9e58ecf773eed07142e10c5c76";
 const baseName = "D3DMetal-4.0b3-pristine.tar.xz";
 const patchName = "D3DMetal-4.0b3-local-patch.tar.gz";
@@ -39,7 +42,9 @@ async function main() {
   const [source, framework, license, acknowledgements, patch, output] = argumentsFrom(process.argv.slice(2));
   for (const path of [source, framework, license, acknowledgements, patch]) await lstat(path);
   await absent(output);
-  await expectHash(source, sourceHash);
+  const sourceDigest = await hash(source);
+  const repack = sourceDigest === pristineBaseHash;
+  if (!repack && sourceDigest !== sourceHash) throw new Error(`unexpected SHA-256 for ${basename(source)}: ${sourceDigest}`);
   await expectHash(patch, patchHash);
   await expectHash(join(framework, "Versions/A/D3DMetal"), D3DMETAL_RUNTIME_HASHES.pristineD3DMetal);
   for (const [name, expected] of Object.entries(D3DMETAL_FRAMEWORK_RESOURCE_HASHES)) {
@@ -64,10 +69,16 @@ async function main() {
       await rm(join(wine, name), { force: true });
     }
     const wrapper = join(wine, "bin/wine");
-    await writeFile(wrapper, rewriteWineWrapper(await readFile(wrapper, "utf8")));
+    const transform = repack ? updateWineWrapper : rewriteWineWrapper;
+    await writeFile(wrapper, transform(await readFile(wrapper, "utf8")));
     await absent(join(wine, "macgacha-d3dmetal-runtime.json"));
-    await absent(join(wine, "share/macgacha"));
-    await rename(join(wine, "share/yaagl"), join(wine, "share/macgacha"));
+    if (repack) {
+      await absent(join(wine, "share/yaagl"));
+      await lstat(join(wine, "share/macgacha/steam/steam64.exe"));
+    } else {
+      await absent(join(wine, "share/macgacha"));
+      await rename(join(wine, "share/yaagl"), join(wine, "share/macgacha"));
+    }
     await writeFile(join(wine, LAUNCH_OPTIONS_FILE), launchOptionsManifest(), { flag: "wx" });
     run("/usr/bin/ditto", [framework, join(wine, "lib/external/D3DMetal.framework")]);
     await expectHash(join(wine, "lib/external/D3DMetal.framework/Versions/A/D3DMetal"), D3DMETAL_RUNTIME_HASHES.pristineD3DMetal);

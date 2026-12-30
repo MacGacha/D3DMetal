@@ -31,14 +31,46 @@ export function rewriteWineWrapper(source) {
     if (found !== expected) throw new Error(`unexpected Wine wrapper contract for ${before}: ${found}`);
     result = result.replaceAll(before, after);
   }
+  result = result.replaceAll("YAAGL local D3DMetal runtime", "MacGacha D3DMetal runtime")
+    .replaceAll("Yaagl", "MacGacha");
+  if (/yaagl/i.test(result)) throw new Error("unrecognized source launcher reference in Wine wrapper");
+  return updateWineWrapper(result);
+}
+
+// The same policy applies when repacking the pinned MacGacha 0.1.2/0.1.3
+// base. Component installation, not bin/wine, owns all graphics DLLs.
+export function updateWineWrapper(source) {
+  if (!source.startsWith("#!/bin/sh\n") || /yaagl/i.test(source) ||
+      source.split("macgacha-d3dmetal-runtime.json").length !== 3) {
+    throw new Error("expected the pinned MacGacha wrapper");
+  }
+  let result = source;
   for (const [name, value] of Object.entries(LAUNCH_OPTION_DEFAULTS)) {
     const line = `export ${name}=${value}\n`;
     const found = result.split(line).length - 1;
     if (found !== 1) throw new Error(`unexpected Wine wrapper contract for ${name}: ${found}`);
     result = result.replace(line, () => `export ${name}=\${${name}-${value}}\n`);
   }
-  result = result.replaceAll("YAAGL local D3DMetal runtime", "MacGacha D3DMetal runtime")
-    .replaceAll("Yaagl", "MacGacha");
-  if (/yaagl/i.test(result)) throw new Error("unrecognized source launcher reference in Wine wrapper");
+  // The wrapper clears inherited DLL overrides, including the launcher's
+  // bootstrap-only menu suppression. Restore that policy for wineboot only.
+  const bootstrap = "mscoree,mshtml=d";
+  if (result.split(bootstrap).length !== 2) throw new Error("unexpected Wine bootstrap policy");
+  result = result.replace(bootstrap, "winemenubuilder.exe=d;" + bootstrap);
+  // The old per-launch classifier invokes grep on the command line and
+  // config.bat. Its unused result preceded a fixed adapter identity.
+  if (result.includes("launch_has_zzz_token") || result.includes("restore_d3dmetal_modules")) {
+    const classifier = result.indexOf("# Classify this launch.");
+    const identity = result.indexOf("# Fixed automatic identity.");
+    const restore = result.indexOf("# Original MacGacha temporarily moves the packaged module");
+    const execute = result.indexOf('exec "$real_wine" "$@"');
+    if (!(classifier >= 0 && classifier < identity && identity < restore && restore < execute) ||
+        !result.slice(restore, execute).endsWith("restore_d3dmetal_modules || exit 124\n")) {
+      throw new Error("unexpected legacy Wine module restore code");
+    }
+    result = result.slice(0, classifier) + result.slice(identity, restore) + result.slice(execute);
+  }
+  if (/has_zzz|restore_d3dmetal_modules|[.]bak/.test(result)) {
+    throw new Error("legacy Wine module restore or game classification remains");
+  }
   return result;
 }
