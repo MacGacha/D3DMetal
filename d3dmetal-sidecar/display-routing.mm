@@ -279,8 +279,12 @@ std::int32_t __attribute__((ms_abi)) setFullscreenState(void* swapchain, int ful
     if (query(swapchain, overrideMonitor, display)) {
         Locked guard(lockAt(swapchain, kSwapchainLock));
         route(swapchain, display);
-        if (target && load<std::uintptr_t>(load<void*>(swapchain, kOutput), kOutputMonitor) !=
-                          overrideMonitor) return kInvalidCall;
+        // Before the first output is bound, let the original method initialize
+        // it from the explicit target. An existing mismatched binding still
+        // means that routing failed. Call the original only outside the lock.
+        void* bound = load<void*>(swapchain, kOutput);
+        if (target && bound && load<std::uintptr_t>(bound, kOutputMonitor) != overrideMonitor)
+            return kInvalidCall;
     } else if (target) {
         return kInvalidCall;
     }

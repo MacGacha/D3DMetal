@@ -22,6 +22,20 @@ node scripts/d3dmetal-sidecar-patch.mjs inspect /path/to/D3DMetal.framework/Vers
 
 The patch script can write a patched binary to a separate path. Framework assembly and signing must use the supplied framework's complete resource tree and the built sidecar; do not replace a system or installed runtime in place.
 
+## Display and graphics checks
+
+Run `bash scripts/test-display-routing.sh` on macOS with the x86_64 toolchain and Rosetta on Apple Silicon. It exercises the sidecar's DXGI methods on synthetic swapchains under AddressSanitizer and UndefinedBehaviorSanitizer. An explicit fullscreen target can arrive before the swapchain has a bound output. In that case the sidecar leaves the first binding to D3DMetal. A conflicting existing binding still fails if the sidecar cannot switch it. The test leaves the actual displays untouched.
+
+For an optional off-screen check with an already prepared Wine runtime, build the Windows probe with MinGW-w64.
+
+```sh
+mkdir -p build
+x86_64-w64-mingw32-g++ -Wall -Wextra -Werror -std=c++20 -O2 -static \
+  tests/graphics-probe.cpp -ld3d11 -ldxgi -o build/graphics-probe.exe
+```
+
+Run it in an isolated test prefix with the runtime's normal graphics environment. It clears and reads back 32 frames, compares every pixel on a 137 × 79 surface with a padded row pitch and checks for device removal. It exercises D3D11 on either D3DMetal or DXMT. It does not switch display modes or test a game's fullscreen behavior.
+
 ## CI artifacts
 
 The CI workflow builds an x86_64 sidecar, verifies its exports and signature, and uploads a short-lived archive. The release workflow takes a semantic version and creates a draft release with `D3DMetalSidecar-vX.Y.Z.tar.gz` and a portable SHA-256 file. The archive contains the sidecar, source-hash build manifest, notices and licenses. It does not contain an Apple framework or a complete MacGacha runtime component.
