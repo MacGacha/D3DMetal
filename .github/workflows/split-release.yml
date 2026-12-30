@@ -6,6 +6,10 @@ on:
         description: Semantic version without leading v
         required: true
         type: string
+      accept_apple_license:
+        description: I have accepted the Apple GPTK 4.0 beta 3 license and authorize the local patch test
+        type: boolean
+        default: false
 permissions:
   contents: write # GitHub only exposes draft releases to tokens with write access.
 jobs:
@@ -28,11 +32,13 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ inputs.version }}
+          ACCEPT_APPLE_LICENSE: ${{ inputs.accept_apple_license }}
         run: |
           set -euo pipefail
           [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
           tag="d3dmetal-v$VERSION"
           gh release download "$tag" --repo "$GITHUB_REPOSITORY" --dir "$RUNNER_TEMP/release"
           cd "$RUNNER_TEMP/release"
-          shasum -a 256 -c SHA256SUMS
-          node "$GITHUB_WORKSPACE/scripts/verify-split-runtime.mjs" "$RUNNER_TEMP/release"
+          mode=--inspect-only
+          if [[ "$ACCEPT_APPLE_LICENSE" == true ]]; then mode=--accept-apple-license; fi
+          node "$GITHUB_WORKSPACE/scripts/verify-split-runtime.mjs" "$RUNNER_TEMP/release" "$mode"

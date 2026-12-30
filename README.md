@@ -28,7 +28,9 @@ The CI workflow builds an x86_64 sidecar, verifies its exports and signature, an
 
 The split release has two runtime archives in one release: `D3DMetal-4.0b3-pristine.tar.xz` with the unchanged Apple framework and required graphics files, and `D3DMetal-4.0b3-local-patch.tar.gz` with the sidecar and a pinned local patch helper. `License.rtf`, `Acknowledgements.rtf` and `SHA256SUMS` are separate reference/checksum assets. The framework archive contains the same license documents. No release archive contains a prepatched Apple framework.
 
-Use the pinned source runtime or the exact pristine base archive from v0.1.2 or v0.1.3 with the pinned GPTK 4.0 beta 3 framework. The packaging script verifies both inputs before it rewrites the launcher wrapper.
+Use the pinned source runtime or the exact pristine base archive from v0.1.2 or v0.1.3 together with a locally supplied pristine GPTK 4.0 beta 3 framework. The package script accepts only the reviewed patch archive. This branch still pins the v0.1.3 patch and helper. Building the standalone sidecar does not put the new fullscreen fix into that patch. A future split release needs a newly reviewed patch and matching helper hashes.
+
+For a new patch build, read and accept Apple's license before using the acceptance flag. Review the resulting helper and archive hashes and update the package and verification pins before packaging.
 
 ```sh
 node scripts/build-d3dmetal-autopatch.mjs /path/to/patch-bundle \
@@ -36,12 +38,14 @@ node scripts/build-d3dmetal-autopatch.mjs /path/to/patch-bundle \
 node scripts/package-split-runtime.mjs /path/to/source-runtime.tar.xz \
   /path/to/D3DMetal.framework /path/to/License.rtf /path/to/Acknowledgements.rtf \
   /path/to/patch-bundle.tar.gz /path/to/release-directory
-node scripts/verify-split-runtime.mjs /path/to/release-directory
+node scripts/verify-split-runtime.mjs /path/to/release-directory --inspect-only
 ```
 
 The package script checks the exact source runtime, framework, graphics modules and Apple license hashes. Upload the five files from the release directory to one draft release, then run the `Verify split D3DMetal release` workflow before publication. The source tree and CI do not fetch an Apple DMG. MacGacha requires Apple license acceptance before downloading and applies the patch locally after verifying both archive hashes and the pinned helper. The pinned source is a particular beta 3 binary build; another DMG bearing the same version may have a different binary identity.
 
-The v0.1.1 patch helper targets macOS 15.4 and later, matching MacGacha's legacy download. The v0.1.0 patch helper targets macOS 26 and later; use v0.1.1 for the full supported range. The pristine base archive is byte-for-byte identical in both releases.
+Inspection checks all four checksum entries, the pristine signature, graphics files, helper identity, minimum macOS version and launch options. It runs the pinned Wine wrapper against a temporary environment probe. The patch helper stays idle. To test the local patch after accepting Apple's license, replace `--inspect-only` with `--accept-apple-license`. The manual workflow defaults to inspection. Its license checkbox enables the patch test. Complete that test before publishing a split release.
+
+The v0.1.1 patch helper targets macOS 15.4 and later, matching MacGacha's legacy download. The v0.1.0 patch helper targets macOS 26 and later. Use v0.1.1 for the full supported range. The pristine base archive is byte-for-byte identical in both releases.
 
 In v0.1.2, the patch archive and helper are unchanged. The base archive rewrites the Wine wrapper to look for `macgacha-d3dmetal-runtime.json` and use `MACGACHA_*` environment names, and moves the bundled Steam files to `share/macgacha/steam`. MacGacha must create the marker only after successfully applying the local patch. Its presence enables the wrapper's bundled library and GStreamer paths as well as the FSR settings. The v0.1.1 base archive omitted the marker while its wrapper still required the former name, so games using that archive could fail to load Wine's bundled libraries.
 
