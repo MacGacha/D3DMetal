@@ -28,7 +28,7 @@ The CI workflow builds an x86_64 sidecar, verifies its exports and signature, an
 
 The split release has two runtime archives in one release: `D3DMetal-4.0b3-pristine.tar.xz` with the unchanged Apple framework and required graphics files, and `D3DMetal-4.0b3-local-patch.tar.gz` with the sidecar and a pinned local patch helper. `License.rtf`, `Acknowledgements.rtf` and `SHA256SUMS` are separate reference/checksum assets. The framework archive contains the same license documents. No release archive contains a prepatched Apple framework.
 
-Prepare both archives from the pinned source runtime and a locally supplied pristine GPTK 4.0 beta 3 framework:
+Use the pinned source runtime or the exact pristine base archive from v0.1.2 or v0.1.3 with the pinned GPTK 4.0 beta 3 framework. The packaging script verifies both inputs before it rewrites the launcher wrapper.
 
 ```sh
 node scripts/build-d3dmetal-autopatch.mjs /path/to/patch-bundle \
@@ -48,6 +48,8 @@ In v0.1.2, the patch archive and helper are unchanged. The base archive rewrites
 In v0.1.3, the base archive is byte-for-byte identical to v0.1.2. The patch archive carries the corrected FSR check and a rebuilt helper, so `package-split-runtime.mjs` and `verify-split-runtime.mjs` pin their new hashes.
 
 The next release keeps `D3DM_MTL4`, `D3DM_ENABLE_METALFX`, `D3DM_SUPPORT_DXR` and `WINEMSYNC` when the launcher has already set them. Earlier base archives always set all four to `1`, which stays the default. `share/macgacha/launch-options.json` in the base archive lists the variables, so MacGacha offers a choice only where it has an effect. FSR upscaling and frame generation need Metal 4, so `D3DM_MTL4=0` is for tests without FSR.
+
+During `wineboot` the wrapper disables Wine's optional Mono and Gecko installers and menu builder. Ordinary game processes keep their normal DLL policy. The wrapper no longer scans game batch files or restores DLLs from stale `.bak` files at launch. MacGacha installs and verifies those modules as part of the runtime.
 
 ## Petit Planet secondary-display workaround
 
